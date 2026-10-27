@@ -1,0 +1,11 @@
+# No publicar instaladores ni credenciales
+*.ipa
+*.p12
+*.mobileprovision
+.env
+.env.*
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive
+.DS_Store

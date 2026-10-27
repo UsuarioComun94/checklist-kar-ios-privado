@@ -1,0 +1,60 @@
+name: Compilar IPA para Karla
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Comprobar codigo fuente
+        run: |
+          python3 COMPROBAR_CODIGO.py
+          swiftc Sources/Models.swift Tests/LogicTests.swift -o "$RUNNER_TEMP/logica"
+          "$RUNNER_TEMP/logica"
+
+      - name: Generar proyecto Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Compilar para iPhone (sin firma)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ChecklistKar.xcodeproj \
+            -scheme ChecklistKar \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Crear IPA para firmar en Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/ChecklistKar.app"
+          test -d "$APP"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP" "$RUNNER_TEMP/ipa/Payload/ChecklistKar.app"
+          (cd "$RUNNER_TEMP/ipa" && zip -qr "$GITHUB_WORKSPACE/ChecklistKar-unsigned.ipa" Payload)
+          unzip -l "$GITHUB_WORKSPACE/ChecklistKar-unsigned.ipa" | grep -F 'Payload/ChecklistKar.app/'
+
+      - name: Descargar IPA desde Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChecklistKar-IPA-para-firmar
+          path: ChecklistKar-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

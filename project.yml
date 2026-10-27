@@ -1,0 +1,30 @@
+name: ChecklistKar
+options:
+  bundleIdPrefix: com.aster.checklist
+  deploymentTarget:
+    iOS: '16.0'
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: '5.9'
+    IPHONEOS_DEPLOYMENT_TARGET: '16.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    CODE_SIGN_STYLE: Automatic
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: 'YES'
+    INFOPLIST_KEY_CFBundleDisplayName: Checklist Kar
+    INFOPLIST_KEY_UILaunchScreen_Generation: 'YES'
+    SUPPORTS_MACCATALYST: 'NO'
+targets:
+  ChecklistKar:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aster.checklist.kar.ios
+        PRODUCT_NAME: ChecklistKar
+        MARKETING_VERSION: 1.2.3
+        CURRENT_PROJECT_VERSION: 1
