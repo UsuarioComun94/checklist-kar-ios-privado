@@ -192,7 +192,7 @@ final class ChecklistStore: ObservableObject {
             secret = nil
             connected = false
             status = "Sin configurar"
-        } catch { error = message(error) }
+        } catch { self.error = message(error) }
     }
 
     private func message(_ error: Error) -> String {
